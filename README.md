@@ -4,6 +4,10 @@
 
 **Lock the payment and the tests. When GitHub proves the tests passed, Stellar pays the developer. No one to trust but GitHub, and no key of ours that can move the money.**
 
+[![A payment that arrives after the tests pass. Click to watch the video.](docs/demo.png)](docs/demo.mp4)
+
+[Watch the video](docs/demo.mp4) (1 minute, no sound). It retells a real job on the test network.
+
 See it for yourself:
 
 - [A cheating attempt that failed](https://github.com/gugusbintang/fides-gate-example/actions/runs/52248567541): the developer sent wrong code and emptied the test file. The agreed tests ran anyway, and nobody was paid.
@@ -167,6 +171,7 @@ lib/          code that talks to GitHub and Stellar
 scripts/      the commands and the demo
 examples/     correct, wrong and cheating solutions, used by the demo and the tests
 deployments/  the address of the contract
+docs/         the video
 ```
 
 - `npm test` checks the JavaScript code and the example tests.
