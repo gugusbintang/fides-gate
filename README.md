@@ -61,16 +61,18 @@ The box is a *smart contract*: a small program on the Stellar network that follo
 
 You need [Node.js](https://nodejs.org) 22.13 or newer and an internet connection. You do not need a GitHub account, a wallet or real money.
 
-Open a terminal in the folder of this project and type:
+Open a terminal and type:
 
 ```bash
+git clone https://github.com/gugusbintang/fides-gate.git
+cd fides-gate
 npm install
 npm run demo
 ```
 
 You will see one job that gets paid, one job that is refunded, and a few attempts to cheat that are refused. Each payment has a link where you can see it on the Stellar network.
 
-**The demo signs its certificates with a practice key, not with GitHub's key.** Everything else is the real contract on Stellar's test network.
+**The two new jobs use a practice key instead of GitHub's key**, so that you do not need a GitHub account. Everything else is the real contract on Stellar's test network. At the end, the demo looks up an earlier payment that was made with a certificate from GitHub itself, and checks GitHub's signature again.
 
 ### Try it with your own job
 
@@ -118,13 +120,22 @@ Type `npm run fides-gate` to see all commands, including `cancel` and `refund`.
 
 ## What works today
 
-| Part | Status |
-| --- | --- |
-| Pay, refund, cancel, and refusing false certificates | Works on the test network, with practice certificates |
-| Commands for creating, showing, accepting, cancelling and refunding a job | Written. Accepting a job for a real repository has not been tried yet |
-| A payment with a certificate from GitHub itself | **Not tried yet.** It needs a public repository |
+We tried a complete job with certificates from GitHub itself. The [example repository](https://github.com/gugusbintang/fides-gate-example) is public, so you can check every step:
 
-You can look at the [contract](https://stellar.expert/explorer/testnet/contract/CDQGNJRTU2GESKKFOFT42RM2CJ56ND67E7HY5MXDNVGZOBGXZOIJSSOS), an example of a [payment](https://stellar.expert/explorer/testnet/tx/0bffd3ac803076ef0863f235880228c015f5e9ade13abbfb35cef843a7bd04b1) and a [refund](https://stellar.expert/explorer/testnet/tx/4a22ca95d05d8399ba3f33a15cb45ad9d2806dfa813d194f75cb50243669163c).
+| What happened | Proof |
+| --- | --- |
+| The client locked 100 XLM | [Transaction](https://stellar.expert/explorer/testnet/tx/36840949cf3d5efaaa45a19a11d3b259aa0e2e657e773fa02601ee4dfd67789f) |
+| The developer accepted | [Transaction](https://stellar.expert/explorer/testnet/tx/bdef6c7c47d24fe48692b69351c048ff9044239e8576b53caf32838ec7f5302a) |
+| First attempt: wrong code, and the developer emptied the test file. The agreed tests ran anyway and failed. No payment | [GitHub run](https://github.com/gugusbintang/fides-gate-example/actions/runs/52248567541) |
+| Second attempt: correct code. GitHub signed, and the contract paid | [GitHub run](https://github.com/gugusbintang/fides-gate-example/actions/runs/52248641827), [payment](https://stellar.expert/explorer/testnet/tx/058407acdc512b63736a41935262549faa49d4045c7b4aec54a6e8515374fd9c) |
+
+Also tried on the test network, with practice certificates: a [refund](https://stellar.expert/explorer/testnet/tx/4a22ca95d05d8399ba3f33a15cb45ad9d2806dfa813d194f75cb50243669163c), and refusing changed, reused and wrong certificates. This is the [contract](https://stellar.expert/explorer/testnet/contract/CDQGNJRTU2GESKKFOFT42RM2CJ56ND67E7HY5MXDNVGZOBGXZOIJSSOS).
+
+**Not tried yet:**
+
+- A client and a developer with two different GitHub accounts. In our test, one account played both.
+- A fork that keeps working after the client deletes the original repository.
+- A developer who sends the tests to their own computer to fake the result. `accept.yml` asks GitHub where the tests ran and should stop this, but we have not tried a real attack.
 
 ## Know the risks
 

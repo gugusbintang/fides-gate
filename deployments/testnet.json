@@ -1,4 +1,9 @@
 {
   "contract": "CDQGNJRTU2GESKKFOFT42RM2CJ56ND67E7HY5MXDNVGZOBGXZOIJSSOS",
-  "wasmHash": "504ef58cefb62342ba0b41a0c1b0a784189166b602fb3328e421c3941e4de1be"
+  "wasmHash": "504ef58cefb62342ba0b41a0c1b0a784189166b602fb3328e421c3941e4de1be",
+  "githubPayment": {
+    "jobId": 3,
+    "transaction": "058407acdc512b63736a41935262549faa49d4045c7b4aec54a6e8515374fd9c",
+    "run": "https://github.com/gugusbintang/fides-gate-example/actions/runs/52248641827"
+  }
 }
