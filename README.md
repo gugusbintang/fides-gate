@@ -1,0 +1,158 @@
+# Lulus
+
+**Developers get paid when their code passes the agreed tests. Nobody has to press "approve".**
+
+"Lulus" is Indonesian for "passed the test".
+
+> This is an early version. It uses **test money only**, and no security expert has checked it yet.
+
+## What problem does it solve?
+
+A client hires a freelance developer to write some code. Both sides take a risk:
+
+- **The developer** may deliver the work and never get paid.
+- **The client** may pay for code that does not work.
+
+Usually the client, or a website in the middle, decides when the money is released. The developer has to wait and hope.
+
+## Why did we make this?
+
+For many small coding jobs, a computer can check if the work is done. You write a list of checks, called **tests**. For example: "if I type *Hello World*, the program must answer *hello-world*". The code passes or it does not.
+
+If a computer can check the work, the payment does not have to wait for a person.
+
+## Who is it for?
+
+- **Clients:** small software teams and open-source projects that already use GitHub and can write tests.
+- **Developers:** freelancers who do small jobs, such as fixing one bug or adding one feature.
+
+It is not for clients who cannot write or read tests, because they cannot judge if the tests are good enough.
+
+This is our assumption. **We have interviewed 0 people so far.**
+
+## How does it work?
+
+Think of a locked glass box with money inside. Everyone can see the money, but nobody can take it out by hand. The box opens only when it sees a certificate that says "this code passed the tests".
+
+1. **The client writes the tests** and puts them on GitHub, a website where people store code.
+2. **The client locks the payment** in the box.
+3. **The developer reads the tests and accepts the job.** From now on, the client cannot cancel.
+4. **The developer writes the code** and presses a button on GitHub to run the tests.
+5. **If the tests pass, GitHub signs a certificate.** If they fail, nothing happens. The developer can fix the code and try again.
+6. **The box checks GitHub's signature and pays the developer.**
+
+If nobody delivers in time, the client can take the money back: 24 hours after the deadline.
+
+The box is a *smart contract*: a small program on the Stellar network that follows its rules and has no owner. We cannot open it either. You do still have to trust GitHub, because GitHub runs the tests and signs the certificate.
+
+## Key features
+
+- **The money is there before the work starts.** The developer can check it first.
+- **Automatic payment.** No approval and no invoice.
+- **No backing out.** After the developer accepts, the client has to wait until the time is over.
+- **Money back if nothing is delivered.**
+- **Fake certificates are refused.** So are changed ones, used ones, and ones for another job.
+- **The tests cannot be swapped.** Both sides agree on one exact version.
+- **Nobody holds a master key.** There is no company server that can release the money.
+
+## How to run
+
+### See the demo (about two minutes)
+
+You need [Node.js](https://nodejs.org) 22.13 or newer and an internet connection. You do not need a GitHub account, a wallet or real money.
+
+Open a terminal in the folder of this project and type:
+
+```bash
+npm install
+npm run demo
+```
+
+You will see one job that gets paid, one job that is refunded, and a few attempts to cheat that are refused. Each payment has a link where you can see it on the Stellar network.
+
+**The demo signs its certificates with a practice key, not with GitHub's key.** Everything else is the real contract on Stellar's test network.
+
+### Try it with your own job
+
+The client and the developer each need a copy of this project on their own computer.
+
+**Both:** make an account with free test money.
+
+```bash
+npm run lulus -- account
+```
+
+**Client:**
+
+1. Make a new **public** GitHub repository with the files from [`template`](template). Replace the example task and tests with your own. Do not change `accept.yml`.
+2. Copy the full id of your last commit (40 letters and numbers).
+3. Lock the payment. This example locks 100 XLM, the currency of Stellar, for 7 days:
+
+```bash
+npm run lulus -- create --developer G... --amount 100 --commit YOUR_COMMIT_ID --days 7
+```
+
+**Developer:**
+
+1. Fork the client's repository, keep the fork public, and read the tests.
+2. Look at the job, then accept it:
+
+```bash
+npm run lulus -- show --job 1
+npm run lulus -- accept --job 1 --repo your-name/your-fork
+```
+
+3. Save the text that appears as `.github/workflows/submit.yml` in your fork, add your code, and push.
+4. On GitHub, open **Actions**, choose **Submit work** and press **Run workflow**.
+
+Type `npm run lulus` to see all commands, including `cancel` and `refund`.
+
+## Tech stack
+
+| Tool | What it does here |
+| --- | --- |
+| [Stellar](https://stellar.org) (test network) | Holds and moves the money |
+| [Soroban](https://developers.stellar.org/docs/build/smart-contracts) and Rust | The "box": the smart contract with the rules |
+| [GitHub Actions](https://docs.github.com/actions) | Runs the tests and signs the certificate |
+| Node.js and the [Stellar SDK](https://github.com/stellar/js-stellar-sdk) | The commands and the demo |
+
+## What works today
+
+| Part | Status |
+| --- | --- |
+| Pay, refund, cancel, and refusing false certificates | Works on the test network, with practice certificates |
+| Commands for creating, showing, accepting, cancelling and refunding a job | Written. Accepting a job for a real repository has not been tried yet |
+| A payment with a certificate from GitHub itself | **Not tried yet.** It needs a public repository |
+
+You can look at the [contract](https://stellar.expert/explorer/testnet/contract/CBJ66E4QWXP7Y2AP2XVCMDSRCEYDQLVEFVVUROM2ZR6STSQDBTE525X6), an example of a [payment](https://stellar.expert/explorer/testnet/tx/719bd61e15d7deb071563010316add2ba0a2577787babaa07895b67db267939a) and a [refund](https://stellar.expert/explorer/testnet/tx/3dc32d27b8126cce4f69303665c9c2456f800dbafa6a2435c04c77556f1921bc).
+
+## Know the risks
+
+- **Tests can miss bad code.** Code that passes gets paid, even if the client does not like it. Everyone can see the tests, so someone could write code that only tricks them.
+- **Tests can be impossible to pass.** The developer must read them before accepting.
+- **The code is public before it is paid.** The money is already locked for the developer by then.
+- **GitHub can have problems.** The extra 24 hours help with a short outage. If GitHub replaces all its signing keys during a job, the developer cannot be paid and the client can take the money back after the deadline.
+- **Test money only.** There is no way to handle disagreements between people.
+
+## For developers
+
+```
+contract/     the smart contract in Rust, with its tests
+template/     the files a client copies: accept.yml and example tests
+lib/          code that talks to GitHub and Stellar
+scripts/      the commands and the demo
+examples/     correct, wrong and cheating solutions, used by the demo and the tests
+deployments/  the address of the contract
+```
+
+- `npm test` checks the JavaScript code and the example tests.
+- `cargo test`, inside `contract`, checks the rules of the contract. You need [Rust](https://rustup.rs) 1.91 or newer.
+- `stellar contract build`, inside `contract`, builds it. You need the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.
+- [`github_token.rs`](contract/src/github_token.rs) lists everything the contract checks in a certificate.
+- [`accept.yml`](template/.github/workflows/accept.yml) runs the tests and asks for the certificate in two separate jobs, so the developer's code can never ask for one.
+
+## Credits and license
+
+The signature check is adapted from [Nilkey](https://github.com/lidxgoesgiri/Nilkey) (MIT). See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+Lulus is available under the [MIT license](LICENSE).
