@@ -1,5 +1,7 @@
 # fides-gate
 
+[![CI](https://github.com/gugusbintang/fides-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/gugusbintang/fides-gate/actions/workflows/ci.yml)
+
 **Lock the payment and the tests. When GitHub proves the tests passed, Stellar pays the developer. No tester to trust, and no key of ours that can move the money.**
 
 See it for yourself:
