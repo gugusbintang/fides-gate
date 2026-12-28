@@ -1,4 +1,4 @@
-// The commands for clients and developers. Run `npm run lulus` to see them.
+// The commands for clients and developers. Run `npm run fides-gate` to see them.
 
 import { existsSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -9,19 +9,19 @@ import {
   connect, fund, getJob, networkTime, send, toStroops, toXlm, transactionUrl,
 } from "../lib/stellar.mjs";
 
-const HELP = `Lulus pays a developer when the agreed tests pass. Testnet only.
+const HELP = `fides-gate pays a developer when the agreed tests pass. Testnet only.
 
 First, for everyone:
-  npm run lulus -- account
+  npm run fides-gate -- account
 
 Client:
-  npm run lulus -- create --developer G... --amount 100 --commit <test commit> --days 7
-  npm run lulus -- cancel --job 1     before the developer accepts
-  npm run lulus -- refund --job 1     when the time is over (deadline plus 24 hours)
+  npm run fides-gate -- create --developer G... --amount 100 --commit <test commit> --days 7
+  npm run fides-gate -- cancel --job 1     before the developer accepts
+  npm run fides-gate -- refund --job 1     when the time is over (deadline plus 24 hours)
 
 Developer:
-  npm run lulus -- show --job 1
-  npm run lulus -- accept --job 1 --repo owner/name`;
+  npm run fides-gate -- show --job 1
+  npm run fides-gate -- accept --job 1 --repo owner/name`;
 
 const DAY = 86_400;
 const ENV_FILE = ".env";
@@ -47,7 +47,7 @@ async function account() {
   }
   const keys = Keypair.random();
   await fund(keys);
-  writeFileSync(ENV_FILE, `LULUS_SECRET=${keys.secret()}\n`, { flag: "wx" });
+  writeFileSync(ENV_FILE, `FIDES_GATE_SECRET=${keys.secret()}\n`, { flag: "wx" });
   console.log(`Your new address is ${keys.publicKey()}`);
   console.log(`It has free test money. The secret key is in ${ENV_FILE}. Do not share that file.`);
 }
@@ -136,7 +136,7 @@ async function readJob(client, jobId) {
 const commitOf = (job) => Buffer.from(job.test_commit).toString("hex");
 
 function required(name) {
-  if (!options[name]) throw new Error(`--${name} is missing. Run "npm run lulus" for examples.`);
+  if (!options[name]) throw new Error(`--${name} is missing. Run "npm run fides-gate" for examples.`);
   return options[name];
 }
 
@@ -148,8 +148,8 @@ function jobNumber() {
 
 function loadKeys() {
   if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
-  if (!process.env.LULUS_SECRET) throw new Error('You have no account yet. Run "npm run lulus -- account" first.');
-  return Keypair.fromSecret(process.env.LULUS_SECRET);
+  if (!process.env.FIDES_GATE_SECRET) throw new Error('You have no account yet. Run "npm run fides-gate -- account" first.');
+  return Keypair.fromSecret(process.env.FIDES_GATE_SECRET);
 }
 
 if (!Object.hasOwn(commands, command ?? "")) {

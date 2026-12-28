@@ -752,6 +752,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
 
 [[package]]
+name = "fides-gate"
+version = "0.1.0"
+dependencies = [
+ "base64ct",
+ "num-bigint",
+ "rsa",
+ "serde",
+ "serde-json-core",
+ "serde_json",
+ "sha2",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1163,20 +1177,6 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
-
-[[package]]
-name = "lulus"
-version = "0.1.0"
-dependencies = [
- "base64ct",
- "num-bigint",
- "rsa",
- "serde",
- "serde-json-core",
- "serde_json",
- "sha2",
- "soroban-sdk",
-]
 
 [[package]]
 name = "macro-string"

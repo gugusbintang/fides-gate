@@ -1,8 +1,8 @@
-# Lulus
+# fides-gate
 
 **Developers get paid when their code passes the agreed tests. Nobody has to press "approve".**
 
-"Lulus" is Indonesian for "passed the test".
+"Fides" is Latin for "trust".
 
 > This is an early version. It uses **test money only**, and no security expert has checked it yet.
 
@@ -79,7 +79,7 @@ The client and the developer each need a copy of this project on their own compu
 **Both:** make an account with free test money.
 
 ```bash
-npm run lulus -- account
+npm run fides-gate -- account
 ```
 
 **Client:**
@@ -89,7 +89,7 @@ npm run lulus -- account
 3. Lock the payment. This example locks 100 XLM, the currency of Stellar, for 7 days:
 
 ```bash
-npm run lulus -- create --developer G... --amount 100 --commit YOUR_COMMIT_ID --days 7
+npm run fides-gate -- create --developer G... --amount 100 --commit YOUR_COMMIT_ID --days 7
 ```
 
 **Developer:**
@@ -98,14 +98,14 @@ npm run lulus -- create --developer G... --amount 100 --commit YOUR_COMMIT_ID --
 2. Look at the job, then accept it:
 
 ```bash
-npm run lulus -- show --job 1
-npm run lulus -- accept --job 1 --repo your-name/your-fork
+npm run fides-gate -- show --job 1
+npm run fides-gate -- accept --job 1 --repo your-name/your-fork
 ```
 
 3. Save the text that appears as `.github/workflows/submit.yml` in your fork, add your code, and push.
 4. On GitHub, open **Actions**, choose **Submit work** and press **Run workflow**.
 
-Type `npm run lulus` to see all commands, including `cancel` and `refund`.
+Type `npm run fides-gate` to see all commands, including `cancel` and `refund`.
 
 ## Tech stack
 
@@ -124,7 +124,7 @@ Type `npm run lulus` to see all commands, including `cancel` and `refund`.
 | Commands for creating, showing, accepting, cancelling and refunding a job | Written. Accepting a job for a real repository has not been tried yet |
 | A payment with a certificate from GitHub itself | **Not tried yet.** It needs a public repository |
 
-You can look at the [contract](https://stellar.expert/explorer/testnet/contract/CBJ66E4QWXP7Y2AP2XVCMDSRCEYDQLVEFVVUROM2ZR6STSQDBTE525X6), an example of a [payment](https://stellar.expert/explorer/testnet/tx/719bd61e15d7deb071563010316add2ba0a2577787babaa07895b67db267939a) and a [refund](https://stellar.expert/explorer/testnet/tx/3dc32d27b8126cce4f69303665c9c2456f800dbafa6a2435c04c77556f1921bc).
+You can look at the [contract](https://stellar.expert/explorer/testnet/contract/CDQGNJRTU2GESKKFOFT42RM2CJ56ND67E7HY5MXDNVGZOBGXZOIJSSOS), an example of a [payment](https://stellar.expert/explorer/testnet/tx/0bffd3ac803076ef0863f235880228c015f5e9ade13abbfb35cef843a7bd04b1) and a [refund](https://stellar.expert/explorer/testnet/tx/4a22ca95d05d8399ba3f33a15cb45ad9d2806dfa813d194f75cb50243669163c).
 
 ## Know the risks
 
@@ -155,4 +155,4 @@ deployments/  the address of the contract
 
 The signature check is adapted from [Nilkey](https://github.com/lidxgoesgiri/Nilkey) (MIT). See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-Lulus is available under the [MIT license](LICENSE).
+fides-gate is available under the [MIT license](LICENSE).

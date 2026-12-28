@@ -26,7 +26,7 @@ async function mustRefuse(what, prepare) {
   throw new Error(`The contract should have refused: ${what}`);
 }
 
-console.log("Lulus demo on Stellar testnet. It takes about two minutes.");
+console.log("fides-gate demo on Stellar testnet. It takes about two minutes.");
 console.log("PRACTICE KEY: this demo signs its own proofs. In a real job, only GitHub can.");
 
 const signer = createPracticeSigner();

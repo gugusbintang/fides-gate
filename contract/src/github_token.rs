@@ -83,7 +83,10 @@ fn check_claims(e: &Env, job_id: u64, job: &Job, claims: &Claims) -> Result<Byte
         .to_string()
         .copy_into_slice(&mut contract);
     let contract = as_text(&contract)?;
-    let audience = format!("lulus:v1:{contract}:{job_id}:{test_commit}:{}", claims.sha);
+    let audience = format!(
+        "fides-gate:v1:{contract}:{job_id}:{test_commit}:{}",
+        claims.sha
+    );
     ensure(claims.aud == audience, AudienceMismatch)?;
 
     ensure(claims.job_workflow_sha == test_commit, TestCommitMismatch)?;

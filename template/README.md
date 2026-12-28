@@ -9,7 +9,7 @@ node src/slugify.mjs "Hello World"   # prints hello-world
 The work is done when all tests in [`acceptance`](acceptance) pass.
 
 - **Developer:** fork this repository, read the tests, and accept the job. Then add
-  `src/slugify.mjs` and the `submit.yml` file that Lulus gives you.
+  `src/slugify.mjs` and the `submit.yml` file that fides-gate gives you.
 - **Client:** replace the task and the tests with your own before you create a job. Keep
   `.github/workflows/accept.yml` as it is.
 

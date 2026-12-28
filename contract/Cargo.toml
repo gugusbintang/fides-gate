@@ -1,5 +1,5 @@
 [package]
-name = "lulus"
+name = "fides-gate"
 description = "Escrow that pays a developer when GitHub proves that the agreed tests passed"
 version = "0.1.0"
 edition = "2021"

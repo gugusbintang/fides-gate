@@ -18,7 +18,7 @@ use soroban_sdk::{
     vec, Address, Bytes, BytesN, Env,
 };
 
-use crate::{Error, GithubKey, Lulus, LulusClient, Status};
+use crate::{Error, FidesGate, FidesGateClient, GithubKey, Status};
 
 static KEY: LazyLock<RsaPrivateKey> =
     LazyLock::new(|| RsaPrivateKey::new(&mut OsRng, 2048).unwrap());
@@ -33,7 +33,7 @@ const WORK_COMMIT: &str = "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd";
 
 struct Setup {
     env: Env,
-    contract: LulusClient<'static>,
+    contract: FidesGateClient<'static>,
     money: TokenClient<'static>,
     client: Address,
     developer: Address,
@@ -51,7 +51,7 @@ impl Setup {
         let client = Address::generate(&env);
         StellarAssetClient::new(&env, &asset).mint(&client, &1_000);
         Self {
-            contract: LulusClient::new(&env, &env.register(Lulus, ())),
+            contract: FidesGateClient::new(&env, &env.register(FidesGate, ())),
             money: TokenClient::new(&env, &asset),
             developer: Address::generate(&env),
             client,
@@ -98,7 +98,7 @@ impl Setup {
         let now = self.env.ledger().timestamp();
         json!({
             "iss": "https://token.actions.githubusercontent.com",
-            "aud": std::format!("lulus:v1:{contract}:{job_id}:{TEST_COMMIT}:{WORK_COMMIT}"),
+            "aud": std::format!("fides-gate:v1:{contract}:{job_id}:{TEST_COMMIT}:{WORK_COMMIT}"),
             "sha": WORK_COMMIT,
             "job_workflow_sha": TEST_COMMIT,
             "job_workflow_ref":

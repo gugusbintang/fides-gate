@@ -1,5 +1,5 @@
 {
-  "name": "lulus",
+  "name": "fides-gate",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "demo": "node scripts/demo.mjs",
-    "lulus": "node scripts/cli.mjs",
+    "fides-gate": "node scripts/cli.mjs",
     "test": "node --test \"test/*.test.mjs\""
   },
   "dependencies": {

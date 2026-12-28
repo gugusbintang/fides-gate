@@ -3,7 +3,7 @@
 # The developer's repository calls this file at the agreed commit. The contract checks that commit,
 # so the developer cannot change anything here. Nothing in the `prove` job may come from a
 # checkout: whoever controls code in that job can ask GitHub for any proof.
-name: Lulus acceptance
+name: fides-gate acceptance
 on:
   workflow_call:
     inputs:
@@ -74,7 +74,7 @@ jobs:
         run: stellar keys generate claimer --fund
       - name: Get the proof from GitHub and claim the payment
         run: |
-          audience="lulus:v1:$CONTRACT:$JOB_ID:$TEST_COMMIT:$GITHUB_SHA"
+          audience="fides-gate:v1:$CONTRACT:$JOB_ID:$TEST_COMMIT:$GITHUB_SHA"
           proof=$(curl -sSf --get "$ACTIONS_ID_TOKEN_REQUEST_URL" \
             --data-urlencode "audience=$audience" \
             -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" | jq -r .value)

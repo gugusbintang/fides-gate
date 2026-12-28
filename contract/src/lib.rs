@@ -109,10 +109,10 @@ pub struct JobReturned {
 }
 
 #[contract]
-pub struct Lulus;
+pub struct FidesGate;
 
 #[contractimpl]
-impl Lulus {
+impl FidesGate {
     /// Locks the payment of the client and returns the number of the job.
     #[allow(clippy::too_many_arguments)]
     pub fn create(
