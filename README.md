@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/gugusbintang/fides-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/gugusbintang/fides-gate/actions/workflows/ci.yml)
 
-**Lock the payment and the tests. When GitHub proves the tests passed, Stellar pays the developer. No tester to trust, and no key of ours that can move the money.**
+**Lock the payment and the tests. When GitHub proves the tests passed, Stellar pays the developer. No one to trust but GitHub, and no key of ours that can move the money.**
 
 See it for yourself:
 
@@ -35,7 +35,7 @@ If a computer can check the work, the payment does not have to wait for a person
 
 It is not for clients who cannot write or read tests, because they cannot judge if the tests are good enough.
 
-This is our assumption. **We have interviewed 0 people so far.**
+Today it works only for Node.js programs without npm packages.
 
 ## How does it work?
 
@@ -132,13 +132,9 @@ Type `npm run fides-gate` to see all commands, including `cancel` and `refund`.
 | [GitHub Actions](https://docs.github.com/actions) | Runs the tests and signs the certificate |
 | Node.js and the [Stellar SDK](https://github.com/stellar/js-stellar-sdk) | The commands and the demo |
 
-## What it can test today
-
-Programs that run on Node.js without npm packages. Projects with dependencies, and other languages, are not supported yet.
-
 ## What works today
 
-We tried a complete job with certificates from GitHub itself. The [example repository](https://github.com/gugusbintang/fides-gate-example) is public, so you can check every step:
+We tried a complete job with certificates from GitHub itself. The [example repository](https://github.com/gugusbintang/fides-gate-example) is public, so you can check every step. One GitHub account played both roles:
 
 | What happened | Proof |
 | --- | --- |
@@ -148,12 +144,6 @@ We tried a complete job with certificates from GitHub itself. The [example repos
 | Second attempt: correct code. GitHub signed, and the contract paid | [GitHub run](https://github.com/gugusbintang/fides-gate-example/actions/runs/52248641827), [payment](https://stellar.expert/explorer/testnet/tx/058407acdc512b63736a41935262549faa49d4045c7b4aec54a6e8515374fd9c) |
 
 Also tried on the test network, with practice certificates: a [refund](https://stellar.expert/explorer/testnet/tx/4a22ca95d05d8399ba3f33a15cb45ad9d2806dfa813d194f75cb50243669163c), and refusing changed, reused and wrong certificates. This is the [contract](https://stellar.expert/explorer/testnet/contract/CDQGNJRTU2GESKKFOFT42RM2CJ56ND67E7HY5MXDNVGZOBGXZOIJSSOS).
-
-**Not tried yet:**
-
-- A client and a developer with two different GitHub accounts. In our test, one account played both.
-- A fork that keeps working after the client deletes the original repository.
-- A developer who sends the tests to their own computer to fake the result. `accept.yml` asks GitHub where the tests ran and should stop this, but we have not tried a real attack.
 
 ## Know the risks
 
