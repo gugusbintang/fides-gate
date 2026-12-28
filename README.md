@@ -1,6 +1,11 @@
 # fides-gate
 
-**Developers get paid when their code passes the agreed tests. Nobody has to press "approve".**
+**Lock the payment and the tests. When GitHub proves the tests passed, Stellar pays the developer. No tester to trust, and no key of ours that can move the money.**
+
+See it for yourself:
+
+- [A cheating attempt that failed](https://github.com/gugusbintang/fides-gate-example/actions/runs/52248567541): the developer sent wrong code and emptied the test file. The agreed tests ran anyway, and nobody was paid.
+- [A payment that worked](https://stellar.expert/explorer/testnet/tx/058407acdc512b63736a41935262549faa49d4045c7b4aec54a6e8515374fd9c): the code passed, GitHub signed the proof, and the contract paid 100 XLM of test money.
 
 "Fides" is Latin for "trust".
 
@@ -23,8 +28,8 @@ If a computer can check the work, the payment does not have to wait for a person
 
 ## Who is it for?
 
-- **Clients:** small software teams and open-source projects that already use GitHub and can write tests.
-- **Developers:** freelancers who do small jobs, such as fixing one bug or adding one feature.
+- **Clients:** project owners who already have tests and want to pay one chosen developer for one small task.
+- **Developers:** the person the client has chosen. This is not a contest for a prize.
 
 It is not for clients who cannot write or read tests, because they cannot judge if the tests are good enough.
 
@@ -88,24 +93,31 @@ npm run fides-gate -- account
 
 1. Make a new **public** GitHub repository with the files from [`template`](template). Replace the example task and tests with your own. Do not change `accept.yml`.
 2. Copy the full id of your last commit (40 letters and numbers).
-3. Lock the payment. This example locks 100 XLM, the currency of Stellar, for 7 days:
+3. Ask the developer for their address (`G...`), then lock the payment. This example locks 100 XLM, the currency of Stellar, for 7 days:
 
 ```bash
-npm run fides-gate -- create --developer G... --amount 100 --commit YOUR_COMMIT_ID --days 7
+npm run fides-gate -- create --repo your-name/your-repository --developer G... --amount 100 --commit YOUR_COMMIT_ID --days 7
 ```
+
+   Before it locks any money, it checks that the repository is public and that the tests and the original `accept.yml` are in that commit.
+
+4. Send the developer the message that appears.
 
 **Developer:**
 
-1. Fork the client's repository, keep the fork public, and read the tests.
-2. Look at the job, then accept it:
+1. Read the tests. The link is in the message from the client. Then fork the repository and keep the fork public.
+2. Look at the job with the name of the client's repository, then accept it with the name of your fork:
 
 ```bash
-npm run fides-gate -- show --job 1
+npm run fides-gate -- show --job 1 --repo client-name/repository
 npm run fides-gate -- accept --job 1 --repo your-name/your-fork
 ```
 
 3. Save the text that appears as `.github/workflows/submit.yml` in your fork, add your code, and push.
-4. On GitHub, open **Actions**, choose **Submit work** and press **Run workflow**.
+4. On GitHub, open the **Actions** tab of your fork. If GitHub asks, enable workflows.
+5. Choose **Submit work** and press **Run workflow**.
+
+After the payment, `show` gives links to the transaction and to the exact code that was paid for. Stellar keeps the payment link for 7 days.
 
 Type `npm run fides-gate` to see all commands, including `cancel` and `refund`.
 
@@ -117,6 +129,10 @@ Type `npm run fides-gate` to see all commands, including `cancel` and `refund`.
 | [Soroban](https://developers.stellar.org/docs/build/smart-contracts) and Rust | The "box": the smart contract with the rules |
 | [GitHub Actions](https://docs.github.com/actions) | Runs the tests and signs the certificate |
 | Node.js and the [Stellar SDK](https://github.com/stellar/js-stellar-sdk) | The commands and the demo |
+
+## What it can test today
+
+Programs that run on Node.js without npm packages. Projects with dependencies, and other languages, are not supported yet.
 
 ## What works today
 
@@ -144,6 +160,11 @@ Also tried on the test network, with practice certificates: a [refund](https://s
 - **The code is public before it is paid.** The money is already locked for the developer by then.
 - **GitHub can have problems.** The extra 24 hours help with a short outage. If GitHub replaces all its signing keys during a job, the developer cannot be paid and the client can take the money back after the deadline.
 - **Test money only.** There is no way to handle disagreements between people.
+
+## Similar projects
+
+- [PassGate](https://github.com/17291856/passgate) also pays when tests pass. There, attestors chosen by the funder run a hidden test and sign the result. fides-gate has no attestors: the contract checks GitHub's own signature. The price is that our tests are public, and you have to trust GitHub.
+- [Nilkey](https://github.com/lidxgoesgiri/Nilkey) checks GitHub signatures to upgrade contracts without a stored key. We adapted its signature check (MIT) and use it for something else: releasing a payment.
 
 ## For developers
 

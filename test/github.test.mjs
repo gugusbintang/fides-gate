@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { areAllFromGithub, findWorkRepository, submitWorkflow, toContractKeys } from "../lib/github.mjs";
+import { areAllFromGithub, findTestRepository, submitWorkflow, toContractKeys } from "../lib/github.mjs";
 
 const jwk = (kid, n) => ({ kty: "RSA", kid, n, e: "AQAB" });
 
@@ -16,7 +16,7 @@ test("a job with one key that is not from GitHub is not official", () => {
 
 test("refuses a repository name that would change the address of the request", async () => {
   for (const name of ["work", "a/b/c", "../user", "user/..", "a/b?x=1"]) {
-    await assert.rejects(findWorkRepository(name, "ab".repeat(20)), /owner\/name/);
+    await assert.rejects(findTestRepository(name, "ab".repeat(20)), /owner\/name/);
   }
 });
 

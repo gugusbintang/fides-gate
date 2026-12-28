@@ -3,10 +3,11 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
-import { areAllFromGithub, fetchGithubKeys, findWorkRepository, submitWorkflow } from "../lib/github.mjs";
+import { areAllFromGithub, fetchGithubKeys, findTestRepository, submitWorkflow } from "../lib/github.mjs";
+import { commitOf, describeJob, describeLinks, invitation } from "../lib/messages.mjs";
 import {
-  CONTRACT_ID, STATUS, XLM_TOKEN,
-  connect, fund, getJob, networkTime, send, toStroops, toXlm, transactionUrl,
+  CONTRACT_ID, XLM_TOKEN,
+  connect, fund, getJob, networkTime, send, toStroops, transactionUrl,
 } from "../lib/stellar.mjs";
 
 const HELP = `fides-gate pays a developer when the agreed tests pass. Testnet only.
@@ -15,13 +16,13 @@ First, for everyone:
   npm run fides-gate -- account
 
 Client:
-  npm run fides-gate -- create --developer G... --amount 100 --commit <test commit> --days 7
+  npm run fides-gate -- create --repo owner/name --developer G... --amount 100 --commit <test commit> --days 7
   npm run fides-gate -- cancel --job 1     before the developer accepts
   npm run fides-gate -- refund --job 1     when the time is over (deadline plus 24 hours)
 
 Developer:
-  npm run fides-gate -- show --job 1
-  npm run fides-gate -- accept --job 1 --repo owner/name`;
+  npm run fides-gate -- show --job 1 --repo owner/name     the repository of the client
+  npm run fides-gate -- accept --job 1 --repo owner/name   your own fork`;
 
 const DAY = 86_400;
 const ENV_FILE = ".env";
@@ -53,6 +54,7 @@ async function account() {
 }
 
 async function create() {
+  const repositoryName = required("repo");
   const developer = required("developer");
   if (!StrKey.isValidEd25519PublicKey(developer)) throw new Error("--developer must be a G... address.");
   const commit = required("commit");
@@ -62,52 +64,49 @@ async function create() {
   if (!(days > 0)) throw new Error("--days must be a number above zero.");
 
   const keys = loadKeys();
+  const repository = await findTestRepository(repositoryName, commit);
   const [client, githubKeys, now] = await Promise.all([connect(keys), fetchGithubKeys(), networkTime()]);
+  const deadline = BigInt(now + Math.round(days * DAY));
   const { value: jobId, hash } = await send(() => client.create({
     client: keys.publicKey(),
     developer,
     token: XLM_TOKEN,
     amount,
     test_commit: Buffer.from(commit, "hex"),
-    deadline: BigInt(now + Math.round(days * DAY)),
+    deadline,
     grace_period: BigInt(DAY),
     keys: githubKeys,
   }));
-  console.log(`Job ${jobId} is ready and the money is locked. ${transactionUrl(hash)}`);
+  console.log(`Job ${jobId} is ready and the money is locked. ${transactionUrl(hash)}\n`);
+  console.log(invitation({ jobId, amount, repository: repository.name, testCommit: commit, deadline }));
 }
 
 async function show() {
   const jobId = jobNumber();
-  const { job, hasOfficialKeys } = await readJob(await connect(loadKeys()), jobId);
-  const date = (seconds) => new Date(Number(seconds) * 1000).toLocaleString();
-  console.log(`Job ${jobId}: ${STATUS[job.status]}
-  Payment      ${toXlm(job.amount)} ${job.token === XLM_TOKEN ? "XLM" : `units of the UNKNOWN token ${job.token}`}
-  Client       ${job.client}
-  Developer    ${job.developer}
-  Test commit  ${commitOf(job)}
-  Deadline     ${date(job.deadline)}
-  Refund from  ${date(job.deadline + job.grace_period)}
-  GitHub keys  ${hasOfficialKeys ? "match the official list" : "DO NOT MATCH the official list. Do not accept this job."}`);
+  const { job, githubKeys } = await readJob(await connect(loadKeys()), jobId);
+  console.log(describeJob(jobId, job, githubKeys));
+  const links = await describeLinks(jobId, job, options.repo);
+  if (links) console.log(links);
 }
 
 async function accept() {
   const jobId = jobNumber();
-  const repository = required("repo");
+  const repositoryName = required("repo");
   const keys = loadKeys();
   const client = await connect(keys);
-  const { job, hasOfficialKeys } = await readJob(client, jobId);
+  const { job, githubKeys } = await readJob(client, jobId);
   if (job.developer !== keys.publicKey()) throw new Error("This job is for another developer.");
-  if (!hasOfficialKeys) throw new Error("The keys in this job are not the keys of GitHub. Do not accept it.");
+  if (!areAllFromGithub(job.keys, githubKeys)) throw new Error("The keys in this job are not the keys of GitHub. Do not accept it.");
   if (job.token !== XLM_TOKEN) throw new Error("This job does not pay in XLM. Do not accept it.");
   const testCommit = commitOf(job);
-  const repositoryId = await findWorkRepository(repository, testCommit);
-  const { hash } = await send(() => client.accept({ job_id: jobId, work_repository_id: BigInt(repositoryId) }));
+  const repository = await findTestRepository(repositoryName, testCommit);
+  const { hash } = await send(() => client.accept({ job_id: jobId, work_repository_id: BigInt(repository.id) }));
 
   console.log(`You accepted job ${jobId}. ${transactionUrl(hash)}
-Save the text below as .github/workflows/submit.yml in ${repository}. Push your work, open the
+Save the text below as .github/workflows/submit.yml in ${repository.name}. Push your work, open the
 Actions tab on GitHub, choose "Submit work" and press "Run workflow".
 `);
-  console.log(submitWorkflow({ repository, testCommit, contract: CONTRACT_ID, jobId }));
+  console.log(submitWorkflow({ repository: repository.name, testCommit, contract: CONTRACT_ID, jobId }));
 }
 
 async function cancel() {
@@ -130,10 +129,8 @@ async function returnMoney(method) {
 
 async function readJob(client, jobId) {
   const [job, githubKeys] = await Promise.all([getJob(client, jobId), fetchGithubKeys()]);
-  return { job, hasOfficialKeys: areAllFromGithub(job.keys, githubKeys) };
+  return { job, githubKeys };
 }
-
-const commitOf = (job) => Buffer.from(job.test_commit).toString("hex");
 
 function required(name) {
   if (!options[name]) throw new Error(`--${name} is missing. Run "npm run fides-gate" for examples.`);
