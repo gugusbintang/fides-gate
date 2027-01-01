@@ -3,9 +3,11 @@
 // At the end it checks an earlier payment that was made with a proof from GitHub itself.
 
 import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 import { Keypair } from "@stellar/stellar-sdk";
+import { passesTests } from "../lib/agreed-tests.mjs";
 import { fetchGithubKeys } from "../lib/github.mjs";
-import { createPracticeSigner, passesTests } from "../lib/practice.mjs";
+import { createPracticeSigner } from "../lib/practice.mjs";
 import { readProof, tamper } from "../lib/proof.mjs";
 import {
   CONTRACT_ID, GITHUB_PAYMENT, STATUS, XLM_TOKEN,
@@ -17,6 +19,8 @@ const TEST_COMMIT = "ab".repeat(20);
 const WORK_COMMIT = "cd".repeat(20);
 const REPOSITORY_ID = 1;
 
+const folder = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+const passes = (example) => passesTests(folder("template"), folder(`examples/${example}`));
 const say = (text) => console.log(`  ${text}`);
 const title = (text) => console.log(`\n${text}`);
 
@@ -29,6 +33,7 @@ async function mustRefuse(what, prepare) {
   throw new Error(`The contract should have refused: ${what}`);
 }
 
+console.log("Lock the payment for one small task. The contributor gets paid when the agreed tests pass.\n");
 console.log("fides-gate demo on Stellar testnet. It takes about two minutes.");
 console.log("PRACTICE KEY: steps 1 to 6 sign their own proofs. In a real job, only GitHub can.");
 
@@ -79,10 +84,12 @@ title(`2. The client tries to back out of job ${goodJob}`);
 await mustRefuse("cancelling after the developer accepted", () => client.cancel({ job_id: goodJob }));
 
 title("3. The developer runs the agreed tests");
-if (await passesTests("work-wrong")) throw new Error("The wrong solution should fail the tests.");
+if (await passes("work-wrong")) throw new Error("The wrong solution should fail the tests.");
 say("First attempt: the tests failed. No proof, no payment. The developer fixes the code.");
-if (!(await passesTests("work-correct"))) throw new Error("The correct solution should pass.");
-say("Second attempt: the tests passed, so there is a signed proof.");
+if (await passes("work-memorized")) throw new Error("The memorized answers should fail the tests.");
+say("Second attempt: a program that only knows the answers of the examples. It failed, because the tests also use random titles.");
+if (!(await passes("work-correct"))) throw new Error("The correct solution should pass.");
+say("Third attempt: the tests passed, so there is a signed proof.");
 
 title("4. Someone tries to cheat");
 const proof = await issueProof(goodJob);

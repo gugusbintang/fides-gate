@@ -1,8 +1,10 @@
 // The commands for clients and developers. Run `npm run fides-gate` to see them.
 
 import { existsSync, writeFileSync } from "node:fs";
+import { posix } from "node:path";
 import { parseArgs } from "node:util";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
+import { refuseEasyTests } from "../lib/agreed-tests.mjs";
 import { areAllFromGithub, fetchGithubKeys, findTestRepository, submitWorkflow } from "../lib/github.mjs";
 import { commitOf, describeJob, describeLinks, invitation } from "../lib/messages.mjs";
 import {
@@ -10,13 +12,16 @@ import {
   connect, fund, getJob, networkTime, send, toStroops, transactionUrl,
 } from "../lib/stellar.mjs";
 
-const HELP = `fides-gate pays a developer when the agreed tests pass. Testnet only.
+const HELP = `Lock the payment for one small task. The contributor gets paid when the agreed tests pass.
+Testnet only.
 
 First, for everyone:
   npm run fides-gate -- account
 
 Client:
-  npm run fides-gate -- create --repo owner/name --developer G... --amount 100 --commit <test commit> --days 7
+  npm run fides-gate -- create --repo owner/name --file src/slugify.mjs --developer G... --amount 100 --commit <test commit> --days 7
+      --repo is your own repository: this runs its tests on your computer, to see if they are too easy
+      --file is the program that the developer must write
   npm run fides-gate -- cancel --job 1     before the developer accepts
   npm run fides-gate -- refund --job 1     when the time is over (deadline plus 24 hours)
 
@@ -34,6 +39,7 @@ const { positionals: [command], values: options } = parseArgs({
     amount: { type: "string" },
     commit: { type: "string" },
     days: { type: "string" },
+    file: { type: "string" },
     job: { type: "string" },
     repo: { type: "string" },
   },
@@ -55,6 +61,7 @@ async function account() {
 
 async function create() {
   const repositoryName = required("repo");
+  const file = programFile();
   const developer = required("developer");
   if (!StrKey.isValidEd25519PublicKey(developer)) throw new Error("--developer must be a G... address.");
   const commit = required("commit");
@@ -65,6 +72,9 @@ async function create() {
 
   const keys = loadKeys();
   const repository = await findTestRepository(repositoryName, commit);
+  console.log(`Trying the tests of ${repository.name} on this computer with a program that does nothing...`);
+  await refuseEasyTests({ repository: repository.name, testCommit: commit, file });
+  console.log(`Good: they fail without ${file}, and with a ${file} that does nothing.`);
   const [client, githubKeys, now] = await Promise.all([connect(keys), fetchGithubKeys(), networkTime()]);
   const deadline = BigInt(now + Math.round(days * DAY));
   const { value: jobId, hash } = await send(() => client.create({
@@ -135,6 +145,15 @@ async function readJob(client, jobId) {
 function required(name) {
   if (!options[name]) throw new Error(`--${name} is missing. Run "npm run fides-gate" for examples.`);
   return options[name];
+}
+
+/** The path of the program inside the repository, so that it cannot point anywhere else. */
+function programFile() {
+  const file = posix.normalize(required("file").replaceAll("\\", "/"));
+  if (/^(\.\.?(\/|$)|\/|[a-z]:)/i.test(file) || !/\.[cm]?js$/.test(file)) {
+    throw new Error("--file must be a path inside the repository, such as src/slugify.mjs.");
+  }
+  return file;
 }
 
 function jobNumber() {

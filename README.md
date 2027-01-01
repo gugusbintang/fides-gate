@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/gugusbintang/fides-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/gugusbintang/fides-gate/actions/workflows/ci.yml)
 
-**Lock the payment and the tests. When GitHub proves the tests passed, Stellar pays the developer. No one to trust but GitHub, and no key of ours that can move the money.**
+**Lock the payment for one small task. The contributor gets paid when the agreed tests pass. No one to trust but GitHub, and no key of ours that can move the money.**
 
 [![A payment that arrives after the tests pass. Click to watch the video.](docs/demo.png)](docs/demo.mp4)
 
@@ -12,6 +12,18 @@ See it for yourself:
 
 - [A cheating attempt that failed](https://github.com/gugusbintang/fides-gate-example/actions/runs/52248567541): the developer sent wrong code and emptied the test file. The agreed tests ran anyway, and nobody was paid.
 - [A payment that worked](https://stellar.expert/explorer/testnet/tx/058407acdc512b63736a41935262549faa49d4045c7b4aec54a6e8515374fd9c): the code passed, GitHub signed the proof, and the contract paid 100 XLM of test money.
+
+## Who is it for, and why would they use it?
+
+fides-gate is for maintainers of Stellar projects who pay a contributor they chose for a small task that tests can check.
+
+Paid contributions are already common on Stellar. By April 2026, the Stellar Wave Program reported [more than 30,000 merged pull requests](https://community.radworks.org/t/drips-org-q1-2026-update/3721). The Stellar Community Fund has also funded bounty, freelance and escrow projects, such as [Trustless Work](https://stellarlight.xyz/project/trustless-work) ($150,000) and [Stallion](https://stellarlight.xyz/project/stallion) ($50,000).
+
+In Drips Wave, [the payout per issue is not a fixed amount](https://docs.drips.network/wave/points-and-rewards). Other tools lock a fixed amount, but a person still approves the work before the money moves. With fides-gate, the amount is locked before the work starts, and GitHub's proof that the agreed tests passed releases it.
+
+This is an early version. We have not interviewed maintainers yet. Today it runs Node.js programs without npm packages, in public repositories, on testnet. Soroban contract tests are the next step and do not work yet.
+
+In the rest of this page, the maintainer is called the **client** and the contributor is called the **developer**.
 
 "Fides" is Latin for "trust".
 
@@ -31,15 +43,6 @@ Usually the client, or a website in the middle, decides when the money is releas
 For many small coding jobs, a computer can check if the work is done. You write a list of checks, called **tests**. For example: "if I type *Hello World*, the program must answer *hello-world*". The code passes or it does not.
 
 If a computer can check the work, the payment does not have to wait for a person.
-
-## Who is it for?
-
-- **Clients:** project owners who already have tests and want to pay one chosen developer for one small task.
-- **Developers:** the person the client has chosen. This is not a contest for a prize.
-
-It is not for clients who cannot write or read tests, because they cannot judge if the tests are good enough.
-
-Today it works only for Node.js programs without npm packages.
 
 ## How does it work?
 
@@ -64,6 +67,7 @@ The box is a *smart contract*: a small program on the Stellar network that follo
 - **Money back if nothing is delivered.**
 - **Fake certificates are refused.** So are changed ones, used ones, and ones for another job.
 - **The tests cannot be swapped.** Both sides agree on one exact version.
+- **Weak tests are caught early.** Before the money is locked, we try the tests with a program that does nothing. If that passes, no money is locked. This finds two known tricks, not every trick.
 - **Nobody holds a master key.** There is no company server that can release the money.
 
 ## How to run
@@ -81,13 +85,13 @@ npm install
 npm run demo
 ```
 
-You will see one job that gets paid, one job that is refunded, and a few attempts to cheat that are refused. Each payment has a link where you can see it on the Stellar network.
+You will see one job that gets paid, one job that is refunded, and a few attempts to cheat that are refused. One of them is a program that only knows the answers of the examples by heart. Each payment has a link where you can see it on the Stellar network.
 
 **The two new jobs use a practice key instead of GitHub's key**, so that you do not need a GitHub account. Everything else is the real contract on Stellar's test network. At the end, the demo looks up an earlier payment that was made with a certificate from GitHub itself, and checks GitHub's signature again.
 
 ### Try it with your own job
 
-The client and the developer each need a copy of this project on their own computer.
+The client and the developer each need a copy of this project on their own computer. Get it with the first three commands above.
 
 **Both:** make an account with free test money.
 
@@ -97,15 +101,15 @@ npm run fides-gate -- account
 
 **Client:**
 
-1. Make a new **public** GitHub repository with the files from [`template`](template). Replace the example task and tests with your own. Do not change `accept.yml`.
+1. Make a new **public** GitHub repository with the files from [`template`](template). Replace the example task and tests with your own. Keep two things from the example tests: they start the program in a separate process, and they also use random input. Do not change `accept.yml`.
 2. Copy the full id of your last commit (40 letters and numbers).
-3. Ask the developer for their address (`G...`), then lock the payment. This example locks 100 XLM, the currency of Stellar, for 7 days:
+3. Ask the developer for their address (`G...`), then lock the payment. This example locks 100 XLM, the currency of Stellar, for 7 days. `--file` is the program that the developer must write:
 
 ```bash
-npm run fides-gate -- create --repo your-name/your-repository --developer G... --amount 100 --commit YOUR_COMMIT_ID --days 7
+npm run fides-gate -- create --repo your-name/your-repository --file src/slugify.mjs --developer G... --amount 100 --commit YOUR_COMMIT_ID --days 7
 ```
 
-   Before it locks any money, it checks that the repository is public and that the tests and the original `accept.yml` are in that commit.
+   Before it locks any money, it checks that the repository is public and that the tests and the original `accept.yml` are in that commit. Then it downloads your tests and runs them on your computer twice: once with no program, and once with a program that stops right away. If either one passes, it locks no money. Use `create` only with your own repository, because the tests are code that runs on your computer.
 
 4. Send the developer the message that appears.
 
@@ -149,9 +153,13 @@ We tried a complete job with certificates from GitHub itself. The [example repos
 
 Also tried on the test network, with practice certificates: a [refund](https://stellar.expert/explorer/testnet/tx/4a22ca95d05d8399ba3f33a15cb45ad9d2806dfa813d194f75cb50243669163c), and refusing changed, reused and wrong certificates. This is the [contract](https://stellar.expert/explorer/testnet/contract/CDQGNJRTU2GESKKFOFT42RM2CJ56ND67E7HY5MXDNVGZOBGXZOIJSSOS).
 
+### An example from Stellar
+
+[`examples/stroops-to-xlm`](examples/stroops-to-xlm) is a small task that a Stellar project could give: change stroops, the smallest unit of XLM, to XLM without rounding. It has the task, the tests, a correct solution, and a solution that rounds large amounts and fails. We ran this example only on a computer. It has not been paid through GitHub yet.
+
 ## Know the risks
 
-- **Tests can miss bad code.** Code that passes gets paid, even if the client does not like it. Everyone can see the tests, so someone could write code that only tricks them.
+- **Tests can miss bad code.** Code that passes gets paid, even if the client does not like it. Everyone can see the tests, so someone could write code that only tricks them. Random input makes that harder: a program cannot know all the answers in advance. Our check before locking finds only two simple tricks.
 - **Tests can be impossible to pass.** The developer must read them before accepting.
 - **The code is public before it is paid.** The money is already locked for the developer by then.
 - **GitHub can have problems.** The extra 24 hours help with a short outage. If GitHub replaces all its signing keys during a job, the developer cannot be paid and the client can take the money back after the deadline.
@@ -169,7 +177,7 @@ contract/     the smart contract in Rust, with its tests
 template/     the files a client copies: accept.yml and example tests
 lib/          code that talks to GitHub and Stellar
 scripts/      the commands and the demo
-examples/     correct, wrong and cheating solutions, used by the demo and the tests
+examples/     correct, wrong, memorized and cheating solutions, and the stroops task
 deployments/  the address of the contract
 docs/         the video
 ```
